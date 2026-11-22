@@ -113,7 +113,7 @@ with st.sidebar:
     if st.session_state["length_select"] not in l_options:
         st.session_state["length_select"] = max(l_options)
     length = st.select_slider("Fensterlänge L", options=l_options, key="length_select", help="Zahl der Abtastwerte je Rahmen; höchstens n.")
-    window = st.radio("Fensterform", list(C.WINDOW_CHOICES), key="window_select", horizontal=True, help="Hann: glatt, geringes Lecken. Rechteck: schmalster Hauptlappen, hohes Lecken. Die gemessenen Grenzen gelten für Hann.")
+    window = st.radio("Fensterform", list(C.WINDOW_CHOICES), key="window_select", horizontal=True, help="Hann: glatt, geringes Lecken. Rechteck: schmalste Hauptkeule, hohes Lecken. Die gemessenen Grenzen gelten für Hann.")
     overlap = st.select_slider("Überlappung der Rahmen (%)", options=list(C.OVERLAP_CHOICES), key="overlap_select", help="Schrittweite = L mal (1 − Überlappung). Mehr Überlappung: mehr Zellen, aber oberhalb von etwa 50 % deutlich weniger neue Information (die Korrelation benachbarter Rahmen wächst stark).")
     pad = st.select_slider("Nullen anhängen (Faktor)", options=list(C.PAD_CHOICES), key="pad_select", help="FFT-Länge = Faktor mal L. Glättet die Kurve, ändert die Auflösung nicht.")
     st.markdown("**Gezeigter Rahmen**")
@@ -140,7 +140,7 @@ a = _analysis(settings)
 st.markdown("## 🎯 Ergebnis")
 m1, m2, m3, m4 = st.columns(4)
 if a.rmse is not None:
-    m1.metric("Fehler des Kamms", de(a.rmse, 4), delta="RMSE gegen die wahre Frequenz", delta_color="off", help="Der Gipfel jedes Rahmens (mit Parabelverfeinerung) gegen die wahre Frequenz in der Rahmenmitte.")
+    m1.metric("Fehler des Kamms", de(a.rmse, 4), delta="RMSE gegen die wahre Frequenz", delta_color="off", help="Der Gipfel jedes Rahmens (mit parabolischer Interpolation) gegen die wahre Frequenz in der Rahmenmitte.")
 elif a.both_share is not None:
     m1.metric("Rahmen mit beiden Kämmen richtig", f"{de(100 * a.both_share, 0)} %", delta=f"Toleranz {de(100 * C.PAIR_TOLERANCE, 0)} % von df", delta_color="off",
               help="Zwei höchste Gipfel je Rahmen, beide innerhalb eines Viertels des Abstands neben der Wahrheit.")
@@ -159,7 +159,7 @@ st.plotly_chart(build_signal(a), width="stretch", key="signal")
 st.plotly_chart(build_spectrogram(a), width="stretch", key="spectrogram")
 st.caption("Leistung in dB gegen das Maximum (bei −60 dB abgeschnitten). Rot gestrichelt: die wahre Frequenz bzw. die Impulse; grün: der Gipfel je Rahmen; orange: der gezeigte Rahmen.")
 st.plotly_chart(build_frame(a), width="stretch", key="frame")
-st.caption("Spektrum des gezeigten Rahmens (orange im Spektrogramm). Der Hauptlappen des Hann-Fensters ist 4 Bins = 4/L breit: Ein längeres Fenster macht ihn schmaler.")
+st.caption("Spektrum des gezeigten Rahmens (orange im Spektrogramm). Die Hauptkeule des Hann-Fensters ist 4 Bins = 4/L breit: Ein längeres Fenster macht ihn schmaler.")
 if kind == "Zwei Impulse":
     st.plotly_chart(build_energy(a), width="stretch", key="energy")
     st.caption("Kurzzeitenergie: Summe der gefensterten Quadrate in einem Fenster der Länge L, Schrittweite 1. Liegen die Impulse höchstens L/2 auseinander (Hann), verschmelzen die zwei Gipfel.")
@@ -181,7 +181,7 @@ st.markdown("---")
 # --- Experimente ---------------------------------------------------------------------------------------------------------------------------
 
 st.subheader("🔬 Experimente")
-st.caption("Feste Zufallsströme, unabhängig von den Reglern; Hann-Fenster. Abtastrate 1, Frequenzen in Zyklen je Abtastwert. Rauschen mit Varianz 0,5/10^(SNR/10), also gegen eine Linie der Amplitude 1.")
+st.caption("Feste Zufalls-Seeds, unabhängig von den Reglern; Hann-Fenster. Abtastrate 1, Frequenzen in Zyklen je Abtastwert. Rauschen mit Varianz 0,5/10^(SNR/10), also gegen eine Linie der Amplitude 1.")
 
 st.markdown("#### Auflösung: Frequenz gegen Zeit")
 res = _experiment("resolution")
@@ -245,7 +245,7 @@ st.markdown(
 | **Eine feste Fensterlänge passt für alles** | Ein langes Fenster verschmiert schnelle Änderungen, ein kurzes trennt nahe Frequenzen nicht; Zeit- und Frequenzauflösung sind gekoppelt. | Wavelets |
 | **Ein Chirp ist langsam gegen das Fenster** | Ändert sich die Frequenz innerhalb eines Fensters merklich, wird der Gipfel breit, und das Rauschen versetzt den Kamm leichter. | Reassignment (nicht gebaut) |
 | **Zellen sind unabhängig** | Benachbarte Zellen sind korreliert (Bins 0,44, Rahmen je nach Überlappung bis über 0,8); eine Schwelle hängt von der Zellzahl ab, und bei korrelierten Zellen ist die wirksame Zahl kleiner. | Mehrfachtests |
-| **Hann-Grenzen gelten für alle Fenster** | Gemessen sind sie nur für Hann; das Rechteck hat einen schmaleren Hauptlappen, aber hohes Lecken. | – |
+| **Hann-Grenzen gelten für alle Fenster** | Gemessen sind sie nur für Hann; das Rechteck hat eine schmalere Hauptkeule, aber hohes Lecken. | – |
 | **Rückgewinnung** | Ein Spektrogramm mit Phase lässt sich zurückrechnen (ISTFT); hier nur die Leistung; aus der Leistung allein ist die Rückgewinnung schwierig (Phasenrekonstruktion), die Demo geht darauf nicht ein. | ISTFT (nicht gebaut) |
 """,
 )
@@ -277,10 +277,10 @@ with st.expander("📐 Mathematische Formulierung"):
 **STFT.** Für ein Fenster $w$ der Länge $L$ und die Schrittweite $h$ ist $X_m[k] = \sum_{j=0}^{L-1} w[j]\,x[mh + j]\,e^{-2\pi i jk/N}$ mit $N$ = FFT-Länge (mit Nullen aufgefüllt); die Zeit des Rahmens ist $mh + L/2$,
 die dargestellte Größe $|X_m[k]|^2$ in dB gegen das Maximum. Das periodische Hann-Fenster ist $w[j] = \tfrac12(1 - \cos(2\pi j/L))$.
 
-**Unschärfe.** Das Hann-Fenster hat einen Hauptlappen der Breite 4 Bins ($4/L$); zwei gleich starke Töne zeigen bei allen gemessenen Phasenlagen zwei Gipfel ab 2,5 Bins (je nach Phase schon früher). Zwei Impulse im Abstand $\Delta \le L/2$ zeigt die mit $w^2$ gewichtete
+**Unschärfe.** Das Hann-Fenster hat eine Hauptkeule der Breite 4 Bins ($4/L$); zwei gleich starke Töne zeigen bei allen gemessenen Phasenlagen zwei Gipfel ab 2,5 Bins (je nach Phase schon früher). Zwei Impulse im Abstand $\Delta \le L/2$ zeigt die mit $w^2$ gewichtete
 Kurzzeitenergie des Hann-Fensters als einen Gipfel (Rechteck: bis $\Delta = L$). Das Produkt aus Frequenz- und Zeitgrenze ist etwa 1,25 (genauer $1{,}25 + 2{,}5/L$) und fast unabhängig von $L$.
 
-**Kamm.** Der Gipfel jedes Rahmens, durch eine Parabel durch die logarithmierten drei Nachbarwerte verfeinert; für einen Chirp mit Steigung $\kappa$ liegt die Frequenz in der Rahmenmitte bei $f_0 + \kappa t$.
+**Kamm.** Der Gipfel jedes Rahmens, durch parabolische Interpolation der logarithmierten drei Nachbarwerte verfeinert; für einen Chirp mit Steigung $\kappa$ liegt die Frequenz in der Rahmenmitte bei $f_0 + \kappa t$.
 
 **Korrelation.** Für weißes Rauschen und Hann ist die Korrelation der Leistungen in benachbarten Bins $(2/3)^2 \approx 0{,}44$, zwischen benachbarten Rahmen steigt sie mit der Überlappung.
 

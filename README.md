@@ -17,13 +17,13 @@ Fensterlänge nichts mehr sieht.
 
 Testsignale auf den Zeitpunkten t = 0 … n − 1 (Abtastrate 1, Frequenzen in Zyklen je Abtastwert, Nyquist-Frequenz 0,5): linearer Chirp, zwei Chirps mit gleicher Steigung im festen Abstand df, ein Ton, der von f1
 auf f2 springt, zwei Einzelimpulse, ein Ton. Rahmen der Länge L im Abstand der Schrittweite (aus der Überlappung), Fenster Hann (periodisch) oder Rechteck, FFT mit Nullen bis auf das 1- bis 8-Fache von L, Leistung
-|X|² in dB gegen das Maximum. Die Zeit eines Rahmens ist seine Mitte. Der Kamm ist der Gipfel je Rahmen mit Parabelverfeinerung des Logarithmus; zwei Impulse trennt man in der Kurzzeitenergie (Schrittweite 1).
+|X|² in dB gegen das Maximum. Die Zeit eines Rahmens ist seine Mitte. Der Kamm ist der Gipfel je Rahmen, verfeinert durch parabolische Interpolation des Logarithmus; zwei Impulse trennt man in der Kurzzeitenergie (Schrittweite 1).
 Alles selbst in numpy; scipy dient nur als Orakel in den Tests.
 
 ## Methodik
 
 n = 256 bis 2048, L = 16 bis 512. Das Rauschen hat die Varianz 0,5/10^(SNR/10), also gegen eine Linie der Amplitude 1. „Getrennt“ heißt: Der Einbruch zwischen den Gipfeln liegt unter der Hälfte des kleineren.
-Experimente über feste Zufallsströme (Seed 940000): 200 Läufe mit zufälligen Phasen bei der Auflösung, 100 beim Chirp, 4000 bei der Korrelation und 3000 bei der Schwelle; die Paar-Messung ist ohne Zufall.
+Experimente mit festen Zufalls-Seeds (Basis-Seed 940000): 200 Läufe mit zufälligen Phasen bei der Auflösung, 100 beim Chirp, 4000 bei der Korrelation und 3000 bei der Schwelle; die Paar-Messung ist ohne Zufall.
 
 ## Befunde (gemessen, keine Behauptungen)
 
@@ -50,7 +50,7 @@ Alle Zahlen stehen in `tests/test_claims.py` und `tests/test_experiments_golden.
 ## Verifikation
 
 - **Kern gegen Handrechnung:** x = (1, 2, 3, 4), L = 2, Schrittweite 1, Rechteck: Rahmenleistung (9, 1), (25, 1), (49, 1) bei den Mitten 1, 2, 3 und Kurzzeitenergie 5, 13, 25.
-- **Orakel (`tests/test_oracle_*.py`):** Leistung gegen `scipy.signal.spectrogram` (mit dem Faktor 2 der einseitigen inneren Bins), Hann-Fenster gegen `scipy.signal.get_window`, Parabelverfeinerung exakt für eine
+- **Orakel (`tests/test_oracle_*.py`):** Leistung gegen `scipy.signal.spectrogram` (mit dem Faktor 2 der einseitigen inneren Bins), Hann-Fenster gegen `scipy.signal.get_window`, parabolische Interpolation exakt für eine
   Log-Parabel, Šidák-Schwelle gegen die Definition, Kurzzeitenergie gegen die Summe, Chirp-Spur gegen die Ableitung der Phase, kleinster getrennter Impulsabstand L/2 + 1.
 - **Generator** (`tests/test_generator.py`): wortgleich aus der ersten Demo.
 - **Zahlen:** jede Zahl dieser README in `tests/test_claims.py`; Festwerte der Experimente in `tests/test_experiments_golden.py`; Verdikte in `tests/test_verdicts.py`.
@@ -64,7 +64,7 @@ Alle Zahlen stehen in `tests/test_claims.py` und `tests/test_experiments_golden.
 | `.gitignore` | venv, Caches, Streamlit-Secrets |
 | `.streamlit/config.toml` | Streamlit-Einstellungen (keine Nutzungsstatistik) |
 | `app.py` | Streamlit-App |
-| `signal_generator.py` | Gemeinsamer Generator der Reihe (wortgleich; hier nur der Zufallsstrom SplitMix64) |
+| `signal_generator.py` | Gemeinsamer Generator der Reihe (wortgleich; hier nur der Zufallszahlengenerator SplitMix64) |
 | `spg_stft.py` | STFT, Kamm, Gipfel je Rahmen, Kurzzeitenergie, Šidák-Schwelle, Zellzahl |
 | `spg_signals.py` | die fünf Testsignale mit exakter Wahrheit (Spuren als picklebare Klassen) |
 | `spg_resolution.py` | Auflösung zweier Töne und zweier Impulse, Korrelation |
