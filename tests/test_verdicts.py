@@ -27,7 +27,7 @@ def test_main_verdict_pair_threshold_and_required_length():
     kind, text = ev.verdict_main(a)
     assert kind == "success"
     assert text == ("Fensterlänge 128: In 100 % der Rahmen liegen beide Kämme innerhalb eines Viertels des Abstands 0,020 neben der Wahrheit. "
-                    "Die Trennung braucht L ≥ 125 (2,5 / df), aber kein zu langes Fenster, in dem die Steigung beide verschmiert.")
+                    "Für zwei ruhende Töne liegt die Trenngrenze bei L ≥ 125 (2,5 / df); bei Chirps darf das Fenster zudem nicht zu lang sein, sonst verschmiert die Steigung beide.")
     kind, text = ev.verdict_main(make_analysis("Zwei parallele Chirps", (0.1, 0.25, 0.04), both=0.32, length=32))
     assert kind == "warning" and "In 32 % der Rahmen" in text and "L ≥ 63 (2,5 / df)" in text
     assert ev.verdict_main(make_analysis("Zwei parallele Chirps", (0.1, 0.25, 0.04), both=0.9))[0] == "success" and ev.verdict_main(make_analysis("Zwei parallele Chirps", (0.1, 0.25, 0.04), both=0.89))[0] == "warning"
@@ -66,7 +66,7 @@ def test_verdict_resolution_text():
     rows = {"freq": [freq_row(32, 2.0, 0.485), freq_row(32, 2.5, 1.0), freq_row(64, 2.0, 0.49), freq_row(64, 2.5, 1.0)], "time": [{"L": 16, "dt": 9, "ratio": 9 / 16}, {"L": 128, "dt": 65, "ratio": 65 / 128}]}
     kind, text = ev.verdict_resolution(rows)
     assert kind == "info"
-    assert text == ("Zwei gleich starke Töne trennt das Hann-Fenster ab 2,5 Bins (Anteil getrennt 100 % bei 2,5 Bins, 48 % bei 2,0), für jede Fensterlänge; zwei Impulse ab L/2 + 1 (65 bei L = 128). "
+    assert text == ("Zwei gleich starke Töne trennt das Hann-Fenster ab 2,5 Bins (Anteil getrennt 100 % bei 2,5 Bins, 48 % bei 2,0), bei den gemessenen Fensterlängen 32 bis 64; zwei Impulse ab L/2 + 1 (65 bei L = 128). "
                     "Das Produkt beider Grenzen ist etwa 1,25 (2,5 mal 1/2, genauer 1,25 + 2,5/L). **Wer die Frequenz schärfer will, verliert Zeitauflösung.**")
 
 
@@ -76,7 +76,7 @@ def test_verdict_chirp_names_the_best_length_at_the_lowest_snr():
     kind, text = ev.verdict_chirp(rows)
     assert kind == "info"
     assert text == ("Bei 0 dB liegt der Kammfehler bei L = 16 bei 0,0740, bei L = 128 bei 0,0007 und bei L = 512 bei 0,0081. "
-                    "**Für diesen Chirp gibt es eine beste Fensterlänge (hier 128); ein kurzes Fenster löst die Frequenz grob auf, ein langes verbreitert den Gipfel (die Steigung), und dann versetzt das Rauschen den Kamm stärker.**")
+                    "**Für diesen Chirp gibt es eine beste Fensterlänge (hier 128); ein kurzes Fenster löst die Frequenz grob auf, ein langes verbreitert den Gipfel (die Steigung).**")
 
 
 def test_verdict_pair_uses_the_smallest_distance():
@@ -84,7 +84,7 @@ def test_verdict_pair_uses_the_smallest_distance():
     kind, text = ev.verdict_pair(rows)
     assert kind == "info"
     assert text == ("Bei Abstand 0,02 sind beide Chirps in 0 % der Rahmen getrennt bei L = 32, in 100 % bei der besten Länge und in 0 % bei L = 512. "
-                    "**Das Spektrogramm trennt zwei Komponenten nur in einem Bereich von Fensterlängen; die Momentanfrequenz liefert nur einen Wert je Zeitpunkt (siehe Demo zur Momentanfrequenz) und trennt die beiden nicht.**")
+                    "**Bei so engem Abstand trennt das Spektrogramm die beiden nur in einem Bereich von Fensterlängen; die Momentanfrequenz liefert nur einen Wert je Zeitpunkt (siehe Demo zur Momentanfrequenz) und trennt die beiden nicht.**")
 
 
 def test_verdict_correlation_names_the_hops_in_descending_order():

@@ -122,7 +122,8 @@ def test_chirp_best_length_is_128_at_every_snr_and_the_table_numbers():
     assert max(rows[(60, L)] for L in C.EXP_CHIRP_LS) <= 0.0003
     for snr, line in ((0, "0,0740 / 0,0336 / 0,0078 / 0,0007 / 0,0038 / 0,0081"), (10, "0,0042 / 0,0015 / 0,0005 / 0,0002 / 0,0013 / 0,0047")):
         assert " / ".join(de(rows[(snr, L)]) for L in C.EXP_CHIRP_LS) == line and line in README
-    assert (C.EXP_CHIRP_F0, C.EXP_CHIRP_F1, C.EXP_CHIRP_N, C.EXP_CHIRP_RUNS) == (0.1, 0.3, 1024, 100) and "von 0 bis 60 dB" in README
+    assert (C.EXP_CHIRP_F0, C.EXP_CHIRP_F1, C.EXP_CHIRP_N, C.EXP_CHIRP_RUNS) == (0.1, 0.3, 1024, 100) and "bei den gemessenen Rauschabständen 0, 10, 20 und 60 dB" in README
+    assert sorted(C.EXP_CHIRP_SNR) == [0, 10, 20, 60] and rows[(60, 512)] > rows[(60, 128)] and "Auch bei 60 dB ist der Fehler bei L = 512 größer als bei L = 128" in README
 
 
 def test_parallel_chirps_shares_in_the_readme():

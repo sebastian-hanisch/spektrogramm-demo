@@ -209,7 +209,7 @@ def verdict_main(a: Analysis) -> tuple[str, str]:
         ok = a.both_share >= C.OK_SHARE
         need = math.ceil(round(C.FREQ_LIMIT_BINS / s.p3, 6))
         return ("success" if ok else "warning"), (f"Fensterlänge {s.length}: In {de(100 * a.both_share, 0)} % der Rahmen liegen beide Kämme innerhalb eines Viertels des Abstands {de(s.p3, 3)} neben der Wahrheit. "
-                                                  f"Die Trennung braucht L ≥ {need} (2,5 / df), aber kein zu langes Fenster, in dem die Steigung beide verschmiert.")
+                                                  f"Für zwei ruhende Töne liegt die Trenngrenze bei L ≥ {need} (2,5 / df); bei Chirps darf das Fenster zudem nicht zu lang sein, sonst verschmiert die Steigung beide.")
     if s.signal == "Frequenzsprung":
         if a.step_error is None:
             return "warning", f"Fensterlänge {s.length}: Der Kamm erreicht die zweite Frequenz nie." + limits
@@ -230,7 +230,7 @@ def verdict_resolution(res: dict) -> tuple[str, str]:
     ls = sorted({r["L"] for r in res["freq"]})
     time = {r["L"]: r for r in res["time"]}
     big = max(time)
-    return "info", (f"Zwei gleich starke Töne trennt das Hann-Fenster ab 2,5 Bins (Anteil getrennt {de(100 * freq[(ls[0], 2.5)], 0)} % bei 2,5 Bins, {de(100 * freq[(ls[0], 2.0)], 0)} % bei 2,0), für jede Fensterlänge; zwei Impulse ab "
+    return "info", (f"Zwei gleich starke Töne trennt das Hann-Fenster ab 2,5 Bins (Anteil getrennt {de(100 * freq[(ls[0], 2.5)], 0)} % bei 2,5 Bins, {de(100 * freq[(ls[0], 2.0)], 0)} % bei 2,0), bei den gemessenen Fensterlängen {ls[0]} bis {ls[-1]}; zwei Impulse ab "
                     f"L/2 + 1 ({time[big]['dt']} bei L = {big}). Das Produkt beider Grenzen ist etwa {de(C.FREQ_LIMIT_BINS * 0.5, 2)} (2,5 mal 1/2, genauer 1,25 + 2,5/L). **Wer die Frequenz schärfer will, verliert Zeitauflösung.**")
 
 
@@ -241,7 +241,7 @@ def verdict_chirp(rows: list[dict]) -> tuple[str, str]:
     ls = sorted({r["L"] for r in rows})
     best = min(ls, key=lambda L: at(snr, L))
     return "info", (f"Bei {snr} dB liegt der Kammfehler bei L = {ls[0]} bei {de(at(snr, ls[0]), 4)}, bei L = {best} bei {de(at(snr, best), 4)} und bei L = {ls[-1]} bei {de(at(snr, ls[-1]), 4)}. "
-                    f"**Für diesen Chirp gibt es eine beste Fensterlänge (hier {best}); ein kurzes Fenster löst die Frequenz grob auf, ein langes verbreitert den Gipfel (die Steigung), und dann versetzt das Rauschen den Kamm stärker.**")
+                    f"**Für diesen Chirp gibt es eine beste Fensterlänge (hier {best}); ein kurzes Fenster löst die Frequenz grob auf, ein langes verbreitert den Gipfel (die Steigung).**")
 
 
 def verdict_pair(rows: list[dict]) -> tuple[str, str]:
@@ -250,7 +250,7 @@ def verdict_pair(rows: list[dict]) -> tuple[str, str]:
     df = min(r["df"] for r in rows)
     ls = sorted({r["L"] for r in rows})
     return "info", (f"Bei Abstand {de(df, 2)} sind beide Chirps in {de(100 * at(df, ls[0]), 0)} % der Rahmen getrennt bei L = {ls[0]}, in {de(100 * max(at(df, L) for L in ls), 0)} % bei der besten Länge "
-                    f"und in {de(100 * at(df, ls[-1]), 0)} % bei L = {ls[-1]}. **Das Spektrogramm trennt zwei Komponenten nur in einem Bereich von Fensterlängen; die Momentanfrequenz liefert nur einen Wert je Zeitpunkt (siehe Demo zur Momentanfrequenz) und trennt die beiden nicht.**")
+                    f"und in {de(100 * at(df, ls[-1]), 0)} % bei L = {ls[-1]}. **Bei so engem Abstand trennt das Spektrogramm die beiden nur in einem Bereich von Fensterlängen; die Momentanfrequenz liefert nur einen Wert je Zeitpunkt (siehe Demo zur Momentanfrequenz) und trennt die beiden nicht.**")
 
 
 def verdict_correlation(rows: list[dict]) -> tuple[str, str]:

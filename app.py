@@ -246,7 +246,7 @@ st.markdown(
 | **Ein Chirp ist langsam gegen das Fenster** | Ändert sich die Frequenz innerhalb eines Fensters merklich, wird der Gipfel breit, und das Rauschen versetzt den Kamm leichter. | Reassignment (nicht gebaut) |
 | **Zellen sind unabhängig** | Benachbarte Zellen sind korreliert (Bins 0,44, Rahmen je nach Überlappung bis über 0,8); eine Schwelle hängt von der Zellzahl ab, und bei korrelierten Zellen ist die wirksame Zahl kleiner. | Mehrfachtests |
 | **Hann-Grenzen gelten für alle Fenster** | Gemessen sind sie nur für Hann; das Rechteck hat eine schmalere Hauptkeule, aber hohes Lecken. | – |
-| **Rückgewinnung** | Ein Spektrogramm mit Phase lässt sich zurückrechnen (ISTFT); hier nur die Leistung; aus der Leistung allein ist die Rückgewinnung schwierig (Phasenrekonstruktion), die Demo geht darauf nicht ein. | ISTFT (nicht gebaut) |
+| **Rückgewinnung** | Ein Spektrogramm mit Phase lässt sich zurückrechnen (ISTFT); hier nur die Leistung; in der Leistung allein fehlt die Phase, deren Rekonstruktion behandelt die Demo nicht. | ISTFT (nicht gebaut) |
 """,
 )
 
@@ -286,7 +286,7 @@ Kurzzeitenergie des Hann-Fensters als einen Gipfel (Rechteck: bis $\Delta = L$).
 
 **Schwelle.** Šidák: $z_\alpha = -\ln(1 - (1-\alpha)^{1/m})$ für $m$ Zellen (Quotient der Zellleistung zur mittleren Leistung); mit korrelierten Zellen ist die wirksame Zellzahl kleiner als die Zahl der Zellen und nicht einfach die Zahl der Zellen bei Schrittweite $L$.
 
-**Quellen.** Lehrbuchwissen und Aufsätze (Allen und Rabiner 1977; Harris 1978; Cohen 1995). Formeln hier per Simulation, Handrechnung und gegen scipy geprüft; die Quellen selbst wurden nicht gelesen.
+**Quellen.** J. O. Smith, [Spectral Audio Signal Processing](https://ccrma.stanford.edu/~jos/sasp/) (CCRMA): STFT, Spektrogramm, Hann-Fenster, Trennung naher Sinustöne. Die Zahlen sind eigene Messungen; die Formeln sind hier per Simulation, Handrechnung und gegen scipy geprüft.
         """
     )
 
